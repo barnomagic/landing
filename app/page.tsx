@@ -204,7 +204,7 @@ export default function HomePage() {
               variant="oxblood"
             />
             <ButtonLink href="/contacto" variant="outline">
-              Escribinos un mail
+              Armá tu mensaje
             </ButtonLink>
           </div>
         </div>

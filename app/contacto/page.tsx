@@ -5,8 +5,7 @@ import {
   Heading,
   Body,
 } from "@/app/components/system/Typography";
-import { ContactForm } from "./ContactForm";
-import { CtaWhatsApp } from "@/app/components/CtaWhatsApp";
+import { WhatsappStarter } from "./WhatsappStarter";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -24,57 +23,29 @@ export default function ContactoPage() {
             Hablemos.
           </Heading>
           <Body tone="editorial" className="mt-10 max-w-2xl">
-            Escribinos por mail o WhatsApp. WhatsApp suele ser el canal
+            Contanos qué estás buscando y seguimos por WhatsApp. Es el canal
             más ágil para una primera conversación.
           </Body>
         </div>
       </Section>
 
-      {/* Form + info */}
-      <Section tone="standard" ariaLabel="Formulario e información">
+      {/* Disparador de WhatsApp + info */}
+      <Section tone="standard" ariaLabel="Contacto por WhatsApp e información">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
-          {/* Form */}
+          {/* Disparador */}
           <div>
             <Kicker className="mb-8">Escribinos</Kicker>
-            <ContactForm />
+            <WhatsappStarter />
           </div>
 
           {/* Info */}
           <aside className="lg:border-l lg:border-ink/10 lg:pl-12">
-            <Kicker className="mb-8">Canales</Kicker>
+            <Kicker className="mb-8">El estudio</Kicker>
 
             <div className="space-y-8 divide-y divide-ink/10">
               <div className="pt-0">
                 <p className="text-xs uppercase tracking-[0.2em] text-stone">
-                  WhatsApp
-                </p>
-                <p className="mt-3 text-base text-cement">
-                  El canal más ágil para una primera conversación.
-                </p>
-                <div className="mt-5">
-                  <CtaWhatsApp
-                    message="Hola, quería empezar una conversación."
-                    label="Abrir WhatsApp"
-                    variant="oxblood"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-8">
-                <p className="text-xs uppercase tracking-[0.2em] text-stone">
-                  Email
-                </p>
-                <a
-                  href="mailto:hola@pausastudio.com.ar"
-                  className="mt-3 inline-block text-base text-cement transition-colors hover:text-oxblood"
-                >
-                  hola@pausastudio.com.ar
-                </a>
-              </div>
-
-              <div className="pt-8">
-                <p className="text-xs uppercase tracking-[0.2em] text-stone">
-                  Estudio
+                  Dónde estamos
                 </p>
                 <p className="mt-3 text-base text-cement">
                   Buenos Aires, Argentina.

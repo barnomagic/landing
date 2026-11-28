@@ -8,8 +8,6 @@ Web pública de [pausastudio.com.ar](https://pausastudio.com.ar). Sofás y sillo
 - **React 19** + **TypeScript 5**
 - **Tailwind CSS 4** (tokens en `app/globals.css`)
 - **MDX** vía `next-mdx-remote` + `gray-matter` para el catálogo
-- **Resend** para email transaccional del form de contacto
-- **react-hook-form** + **zod** para validación de forms
 - **@vercel/analytics** para tracking de visitas (GDPR-safe)
 - Deploy en **Vercel**
 
@@ -24,8 +22,7 @@ app/
   /catalogo/[slug]      → Detalle del modelo (SSG por modelo)
   /pedi-a-medida        → Los 3 tiers (base / adaptado / bespoke)
   /nosotros             → Manifiesto + cómo trabajamos
-  /contacto             → Form + WhatsApp + email + horarios
-  /api/contact          → POST: valida con Zod + envía via Resend
+  /contacto             → Disparador de WhatsApp + info del estudio
   components/           → Navbar, Footer, WhatsAppButton, CtaWhatsApp, ImagePlaceholder
 content/
   modelos/              → MDX de cada modelo del catálogo
@@ -85,7 +82,7 @@ Usar `<Kicker>`, `<Heading level tone>` y `<Body tone>` en vez de tipear classes
 - **`/catalogo/[slug]`** — galería col-7 + ficha sticky col-5 (estilo Cassina) → descripción centrada max-w-3xl + tags de telas/configs.
 - **`/pedi-a-medida`** — subhero 50vh → 3 tiers en pulmón con filete oxblood → CTA cierre.
 - **`/nosotros`** — hero invertido (imagen izq, texto der) → manifiesto centrado pulmón → grid 2x2 "Cómo trabajamos" → CTA.
-- **`/contacto`** — subhero 40vh "Hablemos." → form + aside con divisores hairline entre canales.
+- **`/contacto`** — subhero 40vh "Hablemos." → disparador de WhatsApp + aside con info del estudio.
 
 ### Anti-patterns
 
@@ -103,28 +100,14 @@ Copiá `.env.local.example` a `.env.local` y completá:
 
 | Variable | Para qué |
 |---|---|
-| `RESEND_API_KEY` | Email transaccional. Obtener gratis en [resend.com](https://resend.com) (3.000 emails/mes incluidos). |
-| `CONTACT_EMAIL_TO` | Destinatario del form de contacto. Default `hola@pausastudio.com.ar`. |
-| `CONTACT_EMAIL_FROM` | Remitente. Debe ser de un dominio verificado en Resend. |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número WhatsApp en formato internacional sin `+` (ej: `5491134567890`). Mientras contenga `X`, el botón se renderiza pero queda deshabilitado. |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número WhatsApp en formato internacional sin `+` (ej: `5491134567890`). **Es el único canal de contacto del sitio.** Mientras contenga `X`, el FAB se oculta y `/contacto` cae al fallback de Instagram. |
 | `NEXT_PUBLIC_SITE_URL` | URL pública del sitio (para OG tags, sitemap). |
-
-### Verificar dominio en Resend
-
-Para que los mails salgan como `hola@pausastudio.com.ar` y no `via resend.dev`:
-
-1. Resend dashboard → **Domains** → **Add Domain** → `pausastudio.com.ar`.
-2. Resend te muestra registros DNS (SPF, DKIM, DMARC).
-3. Agregarlos en el panel DNS donde se gestione el dominio (ver `docs/domain-migration.md`).
-4. Esperar verificación (5–30 min) — Resend marca el dominio como **Verified**.
-5. Setear `CONTACT_EMAIL_FROM=Pausa studio <hola@pausastudio.com.ar>` en `.env.local` y en Vercel Project Settings → Environment Variables.
 
 ## ⚠️ Antes del lanzamiento público
 
 - [ ] **Reemplazar `NEXT_PUBLIC_WHATSAPP_NUMBER`** por el número real (chip dedicado) en `.env.local` y en Vercel.
-- [ ] **Verificar dominio en Resend** y confirmar que llegan los mails.
 - [ ] **Generar imágenes IA del catálogo** (ver `docs/BRAND_BOOK_v0.3.md` §6) y reemplazar los placeholders.
-- [ ] Probar el form de contacto en producción.
+- [ ] Probar el disparador de WhatsApp de `/contacto` en producción.
 
 ## Desarrollo
 
@@ -187,23 +170,23 @@ Cuerpo en markdown. Usar `###` para secciones de la ficha
 3. El modelo aparece automáticamente en `/catalogo` (ordenado por `order`) y como ruta `/catalogo/<slug>`.
 4. Las imágenes se buscan en `public/modelos/<slug>/`. Si no existen, se renderiza el placeholder `Foto pendiente` (off-white sobre cement) manteniendo el aspect ratio.
 
-## Cómo testear el form de contacto en local
+## Contacto: solo WhatsApp
 
-1. Crear cuenta en [resend.com](https://resend.com).
-2. **Para testing rápido** (sin dominio verificado): podés mandar a tu propio mail usando `onboarding@resend.dev` como `CONTACT_EMAIL_FROM`. Solo funciona para el mail asociado a la cuenta Resend.
-3. **Para producción**: verificar el dominio (ver arriba) y setear `CONTACT_EMAIL_FROM=Pausa studio <hola@pausastudio.com.ar>`.
-4. Levantar el dev server: `npm run dev`.
-5. Ir a `/contacto`, completar el form y enviar.
-6. Verificar que el mail llegue. Si falla, el form muestra el error inline.
+**El sitio no tiene mail ni formulario.** Decisión de noviembre 2026: el único
+canal de entrada es WhatsApp (ver `docs/baja-google-workspace.md`). Se eliminaron
+`/api/contact`, el `ContactForm` y las dependencias `resend`, `react-hook-form`,
+`@hookform/resolvers` y `zod`.
 
-El endpoint está en [`app/api/contact/route.ts`](app/api/contact/route.ts) — Zod valida primero, después se llama a Resend.
+`/contacto` muestra un **disparador** ([`app/contacto/WhatsappStarter.tsx`](app/contacto/WhatsappStarter.tsx)):
+el visitante elige qué busca y escribe un detalle opcional, y el botón abre
+`wa.me` con el mensaje ya armado. No se guarda ni se envía nada del lado del
+servidor.
 
 ## Decisiones técnicas
 
-- **Server components por default.** Solo `ContactForm` y `WhatsAppButton` son client (el button por la condicional de placeholder; podría volverse server si nunca cambia).
+- **Server components por default.** Solo `WhatsappStarter` y `WhatsAppButton` son client.
 - **`dynamicParams = false`** en `/catalogo/[slug]` — slug fuera del MDX devuelve 404 sin SSR.
-- **Honeypot** en el form de contacto (campo `website` oculto fuera de pantalla).
-- **`replyTo`** seteado al email del usuario para responder fácil desde la inbox.
+- **Sin backend de contacto.** No hay endpoint que reciba datos del visitante: el disparador de WhatsApp arma un link y listo. Cero superficie de spam, cero PII en tránsito.
 - **Sin localStorage/sessionStorage** ni tracking de terceros más allá de Vercel Analytics.
 - **Próxima auditoría de seguridad**: queda una vulnerabilidad `moderate` transitiva (`postcss < 8.5.10` via Next.js). El "fix" de `npm audit` downgradea Next a v9, así que esperamos a que Next ship parche en el branch 16.x.
 
