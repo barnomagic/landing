@@ -10,8 +10,6 @@ La brújula de diseño está en `docs/BRAND_BOOK_v0.3.md` en la raíz de este pr
 - **Next.js 16** (App Router, Turbopack, Fluid Compute) + **React 19** + **TypeScript 5**
 - **Tailwind CSS 4** (tokens en `app/globals.css`, sintaxis v4: `bg-linear-to-*`, `@theme inline`)
 - **MDX** vía `next-mdx-remote` + `gray-matter` para el catálogo
-- **Resend** para email transaccional del form de contacto
-- **react-hook-form** + **zod** para validación
 - **motion** v12 (Framer Motion) — `useReducedMotion` respetado
 - **@vercel/analytics** para tracking (GDPR-safe)
 - **next/image** para hero, cards, fichas — AVIF/WebP automático
@@ -31,8 +29,8 @@ app/
   catalogo/[slug]/page.tsx        → Detalle: galería 5 shots + ficha sticky + Customizable
   pedi-a-medida/page.tsx          → Dos caminos (catálogo customizable + bespoke)
   nosotros/page.tsx               → Hero invertido + manifiesto + cómo trabajamos
-  contacto/page.tsx               → Form + canales + horarios
-  api/contact/route.ts            → POST: Zod + Resend
+  contacto/page.tsx               → Disparador de WhatsApp + info del estudio
+  contacto/WhatsappStarter.tsx    → Client: arma el mensaje y abre wa.me
   components/
     Navbar.tsx                    → Sticky, wordmark con dot oxblood
     Footer.tsx                    → Wordmark con dot oxblood + cols nav/contacto/estudio
@@ -87,7 +85,7 @@ docs/
 - **Hero v0.8.1 (cinematic oxblood full-bleed)**: `<section min-h-screen bg-oxblood>` con imagen `/hero-home.png` `object-cover object-[75%_center] lg:object-[80%_center]` + scrim horizontal `bg-linear-to-r from-oxblood/85 via-oxblood/30 to-transparent`. Bloque editorial `justify-center` con kicker/H1/body/CTAs en off-white (CTA primario `outline-cream`, secundario `ghost-cream`). H1 con "Tu pausa." regular + "A medida." en `font-light italic`.
 - **Catálogo destacado**: H2 "Una primera mirada." + grid 3 cards (Sofá Pausa → Cubo → Linea por `order` del MDX).
 - **Manifesto closer**: pulmón con kicker "Por qué Pausa" + H2 "Diseñamos pausas." (oxblood en "pausas") + 3 pilares (A tu medida / Detalle obsesivo / Modelo o bespoke).
-- **CTA cierre**: H2 "Hablemos. Tu sofá viene después." + WhatsApp + mail.
+- **CTA cierre**: H2 "Hablemos. Tu sofá viene después." + WhatsApp + "Armá tu mensaje" (→ `/contacto`).
 
 ### `/catalogo`
 - Subhero `min-h-[40vh]` con kicker + H1 "Piezas con punto de partida."
@@ -118,8 +116,10 @@ docs/
 
 ### `/contacto`
 - Subhero `min-h-[40vh]` "Hablemos."
-- Form (Zod + Resend) con campos: nombre, email, tipo (catalogo-customizable / bespoke / otro), mensaje + honeypot.
-- Aside: WhatsApp + email + estudio + horarios. Sin promesas de tiempo de respuesta.
+- **Disparador de WhatsApp** (`WhatsappStarter`): select de qué busca
+  (catálogo / a medida / otra cosa) + detalle opcional → el botón abre `wa.me`
+  con el mensaje ya armado. No hay POST, no hay backend, no se guarda nada.
+- Aside: dónde estamos + horarios. Sin promesas de tiempo de respuesta.
 
 ## Pendientes (Fase 3 — pre-lanzamiento público)
 
@@ -137,4 +137,9 @@ docs/
 3. **Colores**: solo utilities del theme (`text-ink`, `bg-oxblood`, etc.). Nada de hex literales en componentes.
 4. **Imágenes**: convención fija para modelos (`01-hero` → `05-oxblood`). Terracota retirada (antitarget rural — ver `pausa-agents/knowledge/palette-rules.md`). Cambiar la convención rompe el schema MDX + galería del detalle.
 5. **Brand book**: cualquier cambio compositivo o de copy se argumenta contra el manifiesto (§1) y los antitargets (§2.4). Las decisiones quedan reflejadas en `docs/BRAND_BOOK_v0.3.md`.
-6. **Skill `pausa-image`**: para generar/regenerar renders del catálogo desde 1 imagen de referencia. Output respeta la convención de 5 shots y fondo `#F5F2EC` directo desde Gemini (sin post-procesamiento).
+6. **Contacto: solo WhatsApp.** No volver a agregar mail, form ni endpoint de
+   contacto al sitio — decisión de noviembre 2026, ver
+   `docs/baja-google-workspace.md`. Si `NEXT_PUBLIC_WHATSAPP_NUMBER` queda en
+   placeholder, el sitio se queda **sin ningún canal**: el FAB se oculta y
+   `/contacto` cae al fallback de Instagram.
+7. **Skill `pausa-image`**: para generar/regenerar renders del catálogo desde 1 imagen de referencia. Output respeta la convención de 5 shots y fondo `#F5F2EC` directo desde Gemini (sin post-procesamiento).

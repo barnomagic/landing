@@ -16,8 +16,8 @@
 | **Team Vercel** | `ivandanker93-1339s-projects` | (cuenta `ivandanker93@gmail.com`. "barnomagic" es la org de GitHub, no el team.) |
 | **Landing** | Vercel proyecto `landing` | `www.pausastudio.com.ar` (apex 308→www). `.rest` (apex+www) → 308 → `www.com.ar`. Lee `NEXT_PUBLIC_SITE_URL`. |
 | **Backoffice** | Vercel proyecto `backoffice` | `backoffice.pausastudio.com.ar`. `.rest` → 308 → `.com.ar`. Auth Clerk + Google OAuth. |
-| **Mail bandeja** | Google Workspace | dominio **primario** `pausastudio.com.ar`; `.rest` quedó como secundario/alias. Buzones `hola@`/`ivan@`/`mili@`. |
-| **Mail transaccional** | Resend | dominio `pausastudio.com.ar` verificado (DKIM/SPF/MX en Vercel DNS). Form de contacto FROM/TO `hola@pausastudio.com.ar`. |
+| **Mail bandeja** | Google Workspace (**en baja** — ver `baja-google-workspace.md`) | dominio **primario** `pausastudio.com.ar`; `.rest` quedó como secundario/alias. Buzones `hola@`/`ivan@`/`mili@`. |
+| **Mail transaccional** | ~~Resend~~ → **ninguno** | El form de contacto se eliminó (nov 2026): el sitio no manda mails y el único canal es WhatsApp. Los registros de Resend (`send`, `resend._domainkey`) siguen en el DNS hasta que se limpien. Ver `baja-google-workspace.md`. |
 | **Clerk** | app `app_3C9Y8gt1wqMGSfEd145v9ZyAdF3` / instance `ins_3CBICBi87JKKtasBl0NcKc4EFe1` | dominio `backoffice.pausastudio.com.ar` (**secondary application**). Ver `configuraciones.md`. |
 | **Google OAuth (GCP)** | project `pausa-studio-493016`, client `901640977516-mbs1...` | owner `ivan@pausastudio.rest`. Redirect URI `https://clerk.backoffice.pausastudio.com.ar/v1/oauth_callback`. |
 | **Search Console** | propiedad de Dominio `pausastudio.com.ar` | verificada por DNS TXT. |

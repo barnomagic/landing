@@ -88,7 +88,7 @@ export default function PediAMedidaPage() {
               variant="oxblood"
             />
             <ButtonLink href="/contacto" variant="outline">
-              Form por mail
+              Armá tu mensaje
             </ButtonLink>
           </div>
         </div>

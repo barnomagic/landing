@@ -241,7 +241,8 @@ Container central con `max-w-screen-xl mx-auto px-6 sm:px-8 lg:px-16 xl:px-24`. 
 **Cierre CTA (home):**
 - Kicker "Primer paso".
 - H2: "Hablemos. Tu sofá viene después." (sin subtítulo body, el H2 se sostiene solo).
-- Dos botones: `Hablemos por WhatsApp` (oxblood sólido) + `Escribinos un mail` (outline).
+- Dos botones: `Hablemos por WhatsApp` (oxblood sólido) + `Armá tu mensaje` (outline, → `/contacto`).
+  *(nov 2026: el sitio ya no publica mail ni tiene formulario — el segundo botón lleva al disparador de WhatsApp.)*
 
 **Footer:**
 - Bajada: "Sofás y sillones a medida. Diseñados y fabricados en Buenos Aires." (factual, NO virtud).
@@ -257,7 +258,11 @@ Formato 4:5 (vertical), grilla coherente. 60% detalle, 30% pieza completa, 10% c
 
 Ejemplo: *"230 cm de espera para la película correcta. / Modelo Marenco adaptado. Trama natural seleccionada por tacto. / Briefing por DM."*
 
-### 5.3 Mail de respuesta a consulta
+### 5.3 Respuesta a una consulta
+
+> *(nov 2026: el sitio ya no recibe consultas por mail — entran por WhatsApp. La
+> estructura de abajo sigue valiendo como guía de voz para responder, adaptada al
+> formato del canal.)*
 
 **Estructura:**
 1. Saludo informal (tutear). Sin "Estimado".

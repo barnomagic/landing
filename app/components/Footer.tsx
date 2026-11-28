@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Container } from "@/app/components/system/Container";
 import { Kicker } from "@/app/components/system/Typography";
+import {
+  getCustomInquiryMessage,
+  getWhatsappLink,
+  isWhatsappConfigured,
+} from "@/lib/whatsapp";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -38,14 +43,18 @@ export function Footer() {
           <div className="lg:col-span-3">
             <Kicker className="mb-5">Contacto</Kicker>
             <ul className="space-y-3 text-sm text-cement">
-              <li>
-                <a
-                  href="mailto:hola@pausastudio.com.ar"
-                  className="transition-colors hover:text-oxblood"
-                >
-                  hola@pausastudio.com.ar
-                </a>
-              </li>
+              {isWhatsappConfigured() && (
+                <li>
+                  <a
+                    href={getWhatsappLink(getCustomInquiryMessage())}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-oxblood"
+                  >
+                    WhatsApp
+                  </a>
+                </li>
+              )}
               <li>Buenos Aires, Argentina</li>
               <li>Lun a vie · 10–18 h</li>
             </ul>
