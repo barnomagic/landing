@@ -8,9 +8,12 @@
 > **Decisión de Ivan (2026-11-28), en dos pasos:** primero, nadie lee `hola@`;
 > después, **el sitio se queda solo con WhatsApp**. El mail salió del sitio por
 > completo — no hay dirección publicada, no hay formulario, no hay Resend.
-> **Ya ejecutado en el código** (ver "Qué se hizo en el sitio"), pero **sin
-> commitear ni deployar**: producción todavía muestra el form y el mail. Lo
-> demás es trabajo de consolas.
+> **Mergeado a `master` el 2026-11-30** (commit `922654f`), pero **sin deployar**:
+> ese mismo día Vercel pausó el team por exceder el fair use del plan Hobby, el
+> build de producción falló con *"Account is blocked."* y todos los dominios
+> devuelven `402 DEPLOYMENT_DISABLED`. Cuando se levante la pausa, producción
+> vuelve al último deploy viejo (`835a557`, con form y mail) hasta que haya un
+> deploy nuevo. Lo demás es trabajo de consolas.
 
 ## Resumen
 
@@ -43,11 +46,33 @@ Hay que separar dos cosas que suenan iguales y no lo son:
 | **Con qué mail entrás** | El usuario de Clerk (`ivan@gmail`, `mili@gmail`…) | Si son gmails personales, **no**. Es lo que Ivan cree y es muy probable. **(a confirmar)** |
 | **A través de qué app entrás** | El **OAuth client** de Google, que vive en el proyecto GCP `pausa-studio-493016`, cuyo acceso conocido es `ivan@pausastudio.com.ar` | **Sí.** Y no lo arregla que tu usuario sea un gmail. |
 
-Dicho simple: **podés tener un login con gmail personal y aun así quedarte afuera**,
-porque el botón "Continue with Google" del backoffice depende de una app registrada
-en un proyecto de Google al que hoy solo entra una cuenta de Workspace. Si ese
-proyecto se cae, el botón deja de funcionar **para todos los usuarios, gmail
-incluidos**.
+Dicho simple: el riesgo no está en *con qué mail entrás* sino en *qué app te deja
+entrar*. El botón "Continue with Google" depende de un OAuth client registrado en un
+proyecto de Google al que hoy solo entra una cuenta de Workspace. Mientras ese
+proyecto exista, entrar con un gmail personal funciona igual que siempre y esta baja
+no lo toca. Si el proyecto desaparece, el botón deja de funcionar **para todos los
+usuarios, gmail incluidos** — porque es la misma app para todos.
+
+**Corrección (2026-11-30).** Una versión anterior de este doc decía que se podía
+"quedar afuera aun con gmail personal" sin aclarar la condición. Ivan marcó que no
+cerraba, y tenía razón: el escenario es uno solo y es evitable. Verificado en la doc
+de Google:
+
+- **Cancelar la suscripción no lo toca:** *"canceling Google Workspace doesn't remove
+  user accounts, groups, or your organizational structure. These items remain unless
+  you delete your organization's Google Account."*
+- **Borrar la cuenta de la organización sí, y explícitamente:** el procedimiento de
+  Google dice que antes *"you need to delete all associated Google Cloud projects and
+  folders"*. Borrar la org **obliga** a borrar `pausa-studio-493016`, y con él el
+  OAuth client.
+- **Cuidado con el flujo de cancelación:** una de las dos opciones borra la data **y
+  la cuenta** (los usuarios pasan a *unmanaged consumer accounts*). La otra borra la
+  data en 90 días y **conserva la cuenta**. Hay que elegir la segunda.
+
+**Y no hay plan B del lado de Clerk:** su doc es explícita — *"For production
+instances, you must provide custom credentials"*; las credenciales compartidas de
+Clerk son solo para instancias de development. El backoffice de producción no puede
+caer a la app de Google de Clerk: necesita un OAuth client propio y vivo.
 
 **No se pudo verificar desde acá** (el dashboard de Clerk no tiene sesión iniciada
 en ese Chrome, y `backoffice.pausastudio.com.ar` también pidió login; no se entró).
@@ -56,11 +81,16 @@ Son tres chequeos de dos minutos:
 1. **Clerk → Users**: Ivan dice que los usuarios ya son los gmails personales y
    que agregarlos es trivial — muy probablemente esté bien y no haya nada que
    hacer acá. Queda como chequeo de 30 segundos, no como tarea. **(a confirmar)**
-2. **Clerk → User → agregar una contraseña** (identidad email+password) a por lo
-   menos un usuario. **Este es el único paso que realmente hace falta.** Tener el
-   usuario con gmail no cubre que se caiga el OAuth client; una contraseña sí,
-   porque no pasa por Google. Dos minutos, y vuelve irrelevante todo lo de GCP
-   para el caso "no quedarme afuera".
+2. **Un login que no pase por Google** (identidad email+password en Clerk), como
+   seguro del escenario de arriba. **No hace falta para ahorrarse los USD 20**: si
+   solo cancelás, el OAuth client sigue en pie y el login con gmail no se entera.
+   Hace falta el día que quieras borrar la cuenta de la organización. Ojo con la
+   mecánica: la doc de Clerk documenta **crear** un usuario con contraseña, y que la
+   estrategia *Password* se habilita en User & authentication, pero **no documenta
+   agregarle contraseña a un usuario que ya existe** desde el dashboard — la página
+   del perfil solo lista *"updating their information, impersonating, locking,
+   banning, or deleting"*. En la práctica se setea desde el Account Portal estando
+   logueado, o se crea un usuario nuevo con contraseña. **(a confirmar)**
 3. **GCP → IAM**: darle Owner al gmail, o el plan B de la Fase 0 (OAuth client
    nuevo bajo un proyecto propio).
 
@@ -121,10 +151,13 @@ Son tres chequeos de dos minutos:
    **Verificado hoy en tu Chrome:** con `ivandanker93@gmail.com` activo, la consola
    dice *"Necesitas acceso adicional al proyecto"* y lista
    `resourcemanager.projects.get (falta)`. **Tu gmail no ve el proyecto.**
-   Si la identidad dueña desaparece siendo sole owner, Google **suspende** el
-   proyecto y lo borra a los ~30 días; un proyecto dentro de una organización se
-   recupera **solo vía el super admin de la org** — que ya no existiría.
-   Cancelar≠borrar lo mitiga, pero no hay ninguna razón para depender de eso.
+   Qué pasa si la identidad dueña desaparece siendo sole owner: **la doc de Google
+   no lo dice** (buscado el 2026-11-30; no hay página de "project suspension", y
+   ninguna de las que sí existen cubre el caso). Lo que sí está documentado es que
+   un proyecto dado de baja *"becomes unusable"* y se borra a los 30 días, y que
+   borrar la cuenta de la organización **exige** borrar los proyectos antes.
+   **(a confirmar)** el caso sole-owner. Cancelar≠borrar lo mitiga, pero no hay
+   ninguna razón para depender de eso.
 2. **Con qué Google entrás a Clerk y al backoffice.** No se pudo verificar: el
    dashboard de Clerk no tiene sesión iniciada en ese Chrome. **(a confirmar)**
 3. **Consent screen Internal vs External.** Si es *Internal*, solo autentican
