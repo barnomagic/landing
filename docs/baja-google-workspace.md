@@ -55,19 +55,36 @@ usuarios, gmail incluidos** — porque es la misma app para todos.
 
 **Corrección (2026-11-30).** Una versión anterior de este doc decía que se podía
 "quedar afuera aun con gmail personal" sin aclarar la condición. Ivan marcó que no
-cerraba, y tenía razón: el escenario es uno solo y es evitable. Verificado en la doc
-de Google:
+cerraba y **tenía razón sobre el mecanismo**: dar de baja el mail no es lo que rompe
+el login. Lo que la doc de Google sí dice, y lo que no:
 
-- **Cancelar la suscripción no lo toca:** *"canceling Google Workspace doesn't remove
-  user accounts, groups, or your organizational structure. These items remain unless
-  you delete your organization's Google Account."*
+- **Cancelar no toca las cuentas ni la organización:** *"canceling Google Workspace
+  doesn't remove user accounts, groups, or your organizational structure. These items
+  remain unless you delete your organization's Google Account."* Ojo: esa frase habla
+  de **cuentas, grupos y estructura**; no menciona los proyectos de Google Cloud ni
+  los OAuth clients, y no se encontró ninguna página de Google que los cubra para este
+  caso (buscado el 2026-11-30). Que cancelar no toque el OAuth client es una
+  **inferencia fuerte, no un dato verificado**.
 - **Borrar la cuenta de la organización sí, y explícitamente:** el procedimiento de
   Google dice que antes *"you need to delete all associated Google Cloud projects and
   folders"*. Borrar la org **obliga** a borrar `pausa-studio-493016`, y con él el
-  OAuth client.
+  OAuth client. Es la **única vía documentada** de perder el client; el caso
+  sole-owner (ver "Las minas", punto 1) sigue **sin documentar**, así que "es un solo
+  escenario" es lo que se sabe hoy, no una garantía.
 - **Cuidado con el flujo de cancelación:** una de las dos opciones borra la data **y
   la cuenta** (los usuarios pasan a *unmanaged consumer accounts*). La otra borra la
   data en 90 días y **conserva la cuenta**. Hay que elegir la segunda.
+
+**Y quedan tres chequeos abiertos que están *debajo* de la premisa de Ivan**, o sea
+que pueden invalidarla sin que Workspace tenga nada que ver:
+
+1. Que los usuarios del backoffice sean efectivamente los gmails personales.
+2. **El consent screen.** Si el OAuth client es *Internal*, solo autentica cuentas de
+   la organización: un gmail personal **no entra hoy**, antes de cualquier baja.
+3. Con qué cuenta de Google se abren el dashboard de Clerk y la consola de GCP.
+
+El de Clerk se puede mirar ya — Clerk no está en Vercel, así que la pausa del team no
+lo afecta.
 
 **Y no hay plan B del lado de Clerk:** su doc es explícita — *"For production
 instances, you must provide custom credentials"*; las credenciales compartidas de
@@ -82,8 +99,10 @@ Son tres chequeos de dos minutos:
    que agregarlos es trivial — muy probablemente esté bien y no haya nada que
    hacer acá. Queda como chequeo de 30 segundos, no como tarea. **(a confirmar)**
 2. **Un login que no pase por Google** (identidad email+password en Clerk), como
-   seguro del escenario de arriba. **No hace falta para ahorrarse los USD 20**: si
-   solo cancelás, el OAuth client sigue en pie y el login con gmail no se entera.
+   seguro del escenario de arriba. **Probablemente no haga falta para ahorrarse los
+   USD 20** —si solo cancelás, lo más razonable es que el OAuth client siga en pie—
+   pero eso vale **una vez que pasen los tres chequeos de arriba**, sobre todo el del
+   consent screen.
    Hace falta el día que quieras borrar la cuenta de la organización. Ojo con la
    mecánica: la doc de Clerk documenta **crear** un usuario con contraseña, y que la
    estrategia *Password* se habilita en User & authentication, pero **no documenta
