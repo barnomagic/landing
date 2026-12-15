@@ -15,6 +15,64 @@
 > vuelve al último deploy viejo (`835a557`, con form y mail) hasta que haya un
 > deploy nuevo. Lo demás es trabajo de consolas.
 
+## ESTADO 2026-12-15 — este runbook esta SUPERADO en su parte mas importante
+
+> Lo que sigue abajo se conserva como registro del analisis, pero **la Fase 0
+> completa ya no aplica**: existia para no perder el login de Google del
+> backoffice, y ese login **ya no existe**.
+
+**Que cambio desde el 2026-11-30:**
+
+1. **Clerk salio del backoffice.** El login es propio (usuario + contrasena,
+   scrypt + JWT; ver `backoffice/CLAUDE.md` y
+   `backoffice/docs/auth-propia-rollout.md`), mergeado y **en produccion** el
+   2026-12-15. El backoffice **no toca Google en ningun punto**. Con eso se cae
+   el motivo entero de la Fase 0: ya no hay que preservar el OAuth client, ni el
+   proyecto GCP, ni la identidad `ivan@pausastudio.com.ar`, ni Cloud Identity
+   free. El consent screen *Internal* dejo de importar.
+2. **Se confirmo lo que estaba "(a confirmar)" sobre el consent screen**, y era
+   lo peor: el proyecto `pausa-studio-493016` tiene el consent screen en
+   **Interno**. Un gmail personal **no entraba**, antes de cualquier baja
+   (`Error 403: org_internal`, verificado empiricamente). Los logins de gmails
+   que figuraban en Clerk eran por **email+password**, no por Google.
+3. **Agregar el gmail como Owner del proyecto GCP es imposible**: lo rechaza la
+   policy de organizacion `constraints/iam.allowedPolicyMemberDomains` (Uso
+   compartido restringido al dominio). El plan B de la Fase 0 era el unico
+   camino, y quedo sin objeto al sacar Clerk.
+4. **La pausa de Vercel se levanto** (el team esta en Pro). Pero el deploy de la
+   landing que fallo durante la pausa **nunca se rehizo**, asi que hasta hoy
+   produccion siguio sirviendo el build viejo **con el formulario y el
+   `mailto:hola@`**. Sacarlo del repo no lo saco del aire.
+
+**Decision de Ivan (2026-12-15): el correo del dominio se abandona.** No va
+reenviador (ni ImprovMX ni ForwardEmail). *"No lo vamos a usar mas el correo."*
+Queda explicitamente descartado el default que proponia este doc mas abajo
+("Quedarse sin MX... es un riesgo que no compra nada"). El riesgo que se acepta
+a cambio: cualquier servicio que haya quedado registrado con una direccion
+`@pausastudio.com.ar` y mande un aviso de renovacion o un codigo de verificacion
+**lo pierde en silencio**. Por eso el cambio de contacto de los servicios —
+**DonWeb primero**, el `.com.ar` vence el **10/06/2027** — se hace **mientras los
+buzones todavia andan**, no despues.
+
+**Orden vigente (reemplaza al runbook de abajo):**
+
+1. **Deployar la landing** sin mail ni formulario. Es lo unico que hoy publica
+   una direccion.
+2. **Auditar los 3 buzones y cambiar el mail de contacto de cada servicio** al
+   gmail personal, con Workspace todavia pago. DonWeb/NIC.ar primero. Candidatos:
+   Porkbun, Resend, Meta/Instagram, Search Console, AI Studio (la
+   `GEMINI_API_KEY` de pausa-agents).
+3. **Export** (Takeout / Data Export) de los 3 buzones.
+4. **Cloud Console**: reemitir la Gemini key bajo el gmail, pasar Search Console
+   al gmail, borrar el OAuth client de Clerk. **Antes de esto**, un login real en
+   `backoffice.pausastudio.com.ar` con el login nuevo: mientras el proyecto GCP
+   exista, el rollback sigue siendo promover el deploy viejo.
+5. **Cancelar la suscripcion.** Cancelar, **nunca** "borrar la cuenta de la
+   organizacion" (sigue valiendo lo de abajo: una de las dos opciones del flujo
+   borra la cuenta).
+6. **Recien ahi** sacar `MX @ -> smtp.google.com` y el SPF de Google, que a esa
+   altura ya no describen nada. **Dejar los dos `google-site-verification`.**
+
 ## Resumen
 
 1. Lo que se paga son **tres buzones** (`hola@`, `ivan@`, `mili@`) y nada más.
