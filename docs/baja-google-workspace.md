@@ -50,18 +50,29 @@ Queda explicitamente descartado el default que proponia este doc mas abajo
 ("Quedarse sin MX... es un riesgo que no compra nada"). El riesgo que se acepta
 a cambio: cualquier servicio que haya quedado registrado con una direccion
 `@pausastudio.com.ar` y mande un aviso de renovacion o un codigo de verificacion
-**lo pierde en silencio**. Por eso el cambio de contacto de los servicios —
-**DonWeb primero**, el `.com.ar` vence el **10/06/2027** — se hace **mientras los
-buzones todavia andan**, no despues.
+**lo pierde en silencio**. Por eso el cambio de contacto de los servicios se hace
+**mientras los buzones todavia andan**, no despues.
+
+**DonWeb: VERIFICADO el 2026-12-15, no es un riesgo.** Este doc lo listaba como
+la mina principal; no lo es. La cuenta de DonWeb ya esta a nombre de **Ivan
+Dankiewicz / ivandanker93@gmail.com** (cliente 116231733) y los tres dominios
+cuelgan de ahi: `pausastudio.com.ar` (vence 10/06/2027), `pausastudio.store` y
+`pausastudio.online` (ambos *bonificados* hasta la misma fecha). El panel del
+`.com.ar` **no expone ningun contacto por dominio** — sus secciones son General,
+Nameservers y Zona DNS, Seguridad y bloqueo, Pago y renovacion, Traslado y Baja —
+asi que el unico mail en juego es el de la cuenta, que ya es el gmail. **No hay
+nada que cambiar.** Ivan lo marco antes de que lo verificaramos y tenia razon.
 
 **Orden vigente (reemplaza al runbook de abajo):**
 
 1. **Deployar la landing** sin mail ni formulario. Es lo unico que hoy publica
    una direccion.
 2. **Auditar los 3 buzones y cambiar el mail de contacto de cada servicio** al
-   gmail personal, con Workspace todavia pago. DonWeb/NIC.ar primero. Candidatos:
-   Porkbun, Resend, Meta/Instagram, Search Console, AI Studio (la
-   `GEMINI_API_KEY` de pausa-agents).
+   gmail personal, con Workspace todavia pago. **DonWeb ya esta verificado y no
+   hace falta tocarlo** (ver arriba). Quedan por mirar: Porkbun, Resend,
+   Meta/Instagram, Search Console y AI Studio (la `GEMINI_API_KEY` de
+   pausa-agents). Atajo util: myaccount -> Seguridad -> conexiones con terceros
+   lista todo lo que use "Iniciar sesion con Google".
 3. **Export** (Takeout / Data Export) de los 3 buzones.
 4. **Cloud Console**: reemitir la Gemini key bajo el gmail, pasar Search Console
    al gmail, borrar el OAuth client de Clerk. **Antes de esto**, un login real en
