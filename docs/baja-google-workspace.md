@@ -15,6 +15,28 @@
 > vuelve al último deploy viejo (`835a557`, con form y mail) hasta que haya un
 > deploy nuevo. Lo demás es trabajo de consolas.
 
+## EJECUTADO — Workspace CANCELADO el 2026-12-15
+
+La suscripcion esta dada de baja: el Admin console muestra **"No hay
+suscripciones"**. Business Starter Flexible, 3 licencias, USD 17,64/mes.
+**Se cancelo la suscripcion; NO se borro la organizacion** — el flujo remite al
+acuerdo de Cloud Identity, asi que las cuentas sobreviven. En esa pantalla queda
+un link **"O elimina tu cuenta"**: ese es el que nunca hay que tocar.
+
+- **Hasta el 4 feb 2027** se puede volver a suscribir y **recuperar la data**.
+- Queda un cargo prorrateado del 1 al 15 dic 2026 en la factura final.
+- Las notificaciones de facturacion ya van a `ivandanker93@gmail.com`.
+- Google reporto que se eliminan 30,9 MB, **19 documentos** y 181 correos.
+
+Antes de cancelar se verifico que **nada que se use dependa de Workspace**:
+DonWeb, la Gemini key de pausa-agents y Search Console ya estaban en el gmail
+personal. Lo unico que colgaba de `ivan@pausastudio.com.ar` y se usa era
+**meshy.ai**, que se migro al gmail ese mismo dia (Meshy exige confirmar desde
+las dos casillas, asi que despues de cancelar hubiera sido imposible).
+
+**Pendientes:** ponerle contrasena propia a meshy.ai, quitar el token `o8x33t...`
+y el MX/SPF de Google del DNS, el desarme de Clerk y las env vars de Resend.
+
 ## ESTADO 2026-12-15 — este runbook esta SUPERADO en su parte mas importante
 
 > Lo que sigue abajo se conserva como registro del analisis, pero **la Fase 0
